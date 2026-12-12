@@ -196,6 +196,7 @@ jobs:
             xvfb-run -a python make_video.py demo
           else
             python make_video.py voice "$PROJECT"
+            python make_video.py plan "$PROJECT"
             if [ "$MODE" = "preview" ]; then
               xvfb-run -a python make_video.py preview "$PROJECT"
             else
