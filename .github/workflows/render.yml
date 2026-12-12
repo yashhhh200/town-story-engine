@@ -46,7 +46,7 @@ jobs:
       - name: Install system deps & Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0 libsm6
+          sudo apt-get install -y -qq ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0 libsm6 espeak-ng
           if [ ! -f "$HOME/blender/blender-4.2.8-linux-x64/blender" ]; then
             mkdir -p ~/blender
             wget -q https://download.blender.org/release/Blender4.2/blender-4.2.8-linux-x64.tar.xz -O /tmp/blender.tar.xz
@@ -56,8 +56,7 @@ jobs:
           echo "$HOME/blender/blender-4.2.8-linux-x64" >> $GITHUB_PATH
 
       - name: Install Python packages
-        run: pip install -q -r requirements.txt edge-tts
-
+        run: pip install -q -r requirements.txt edge-tts kokoro-onnx soundfile
       - name: Synthesize Reference-Style Creepy Music-Box BGM
         env:
           PROJECT: ${{ inputs.project }}
@@ -191,7 +190,6 @@ jobs:
           VIRAL_VOICE_SPEED: ${{ inputs.voice_speed }}
           VIRAL_VOICE_PITCH: ${{ inputs.voice_pitch }}
         run: |
-          export PYTHONPATH="$(pwd)/_viral_patch:${PYTHONPATH:-}"
           if [ "$PROJECT" = "demo" ]; then
             xvfb-run -a python make_video.py demo
           else
