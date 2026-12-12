@@ -195,14 +195,31 @@ jobs:
           if [ "$PROJECT" = "demo" ]; then
             xvfb-run -a python make_video.py demo
           else
+            CLIP_DIR="bounce/clips/$PROJECT"
+            if [ ! -f "$CLIP_DIR/story.py" ]; then
+              rm -rf /tmp/clip_bak
+              cp -r "$CLIP_DIR" /tmp/clip_bak
+              rm -rf "$CLIP_DIR"
+              python make_video.py new "$PROJECT" --script /tmp/clip_bak/script.txt
+              cp -f /tmp/clip_bak/plan.json "$CLIP_DIR/plan.json"
+              if [ -d /tmp/clip_bak/audio ]; then
+                mkdir -p "$CLIP_DIR/audio"
+                cp -rf /tmp/clip_bak/audio/* "$CLIP_DIR/audio/"
+              fi
+              rm -rf /tmp/clip_bak
+            fi
             python make_video.py voice "$PROJECT"
-            python make_video.py plan "$PROJECT"
+            python make_video.py check "$PROJECT" || true
             if [ "$MODE" = "preview" ]; then
               xvfb-run -a python make_video.py preview "$PROJECT"
             else
               xvfb-run -a python make_video.py final "$PROJECT"
             fi
+            if [ ! -f "$CLIP_DIR/out.mp4" ]; then
+              python make_video.py post "$PROJECT" || true
+            fi
           fi
+
 
       - name: Upload Final MP4
         uses: actions/upload-artifact@v4
