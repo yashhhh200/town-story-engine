@@ -4,25 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       project:
-        description: 'Project folder name (test ke liye "demo" rakho)'
+        description: 'Project folder name (e.g. story1)'
         required: true
-        default: 'demo'
+        default: 'story1'
       mode:
-        description: 'Render speed/quality'
+        description: 'Render speed/quality (preview = 2-3 min, final_fast = full HD)'
         type: choice
         default: 'final_fast'
         options:
           - preview
           - final_fast
           - final_hd
-      voice_speed:
-        description: 'Narrator speed boost (e.g. +20%)'
-        required: false
-        default: '+20%'
-      voice_pitch:
-        description: 'Narrator pitch boost (e.g. +10Hz)'
-        required: false
-        default: '+10Hz'
 
 jobs:
   render:
@@ -37,26 +29,28 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Cache Blender 4.2
+      - name: Cache Blender 5.2
         uses: actions/cache@v4
         with:
           path: ~/blender
-          key: blender-4.2.8-linux-x64
+          key: blender-5.2.3-linux-x64
 
-      - name: Install system deps & Blender
+      - name: Install system deps & Blender 5.2
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libglu1-mesa libxkbcommon0 libsm6 espeak-ng
-          if [ ! -f "$HOME/blender/blender-4.2.8-linux-x64/blender" ]; then
+          sudo apt-get install -y -qq ffmpeg xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libgl1-mesa-dri libegl1 libglu1-mesa libxkbcommon0 libsm6 espeak-ng
+          if [ ! -f "$HOME/blender/blender-5.2.3-linux-x64/blender" ]; then
             mkdir -p ~/blender
-            wget -q https://download.blender.org/release/Blender4.2/blender-4.2.8-linux-x64.tar.xz -O /tmp/blender.tar.xz
+            wget -q https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz -O /tmp/blender.tar.xz
             tar -xf /tmp/blender.tar.xz -C ~/blender
             rm /tmp/blender.tar.xz
           fi
-          echo "$HOME/blender/blender-4.2.8-linux-x64" >> $GITHUB_PATH
+          echo "$HOME/blender/blender-5.2.3-linux-x64" >> $GITHUB_PATH
+          "$HOME/blender/blender-5.2.3-linux-x64/blender" --version
 
       - name: Install Python packages
         run: pip install -q -r requirements.txt edge-tts kokoro-onnx soundfile
+
       - name: Synthesize Reference-Style Creepy Music-Box BGM
         env:
           PROJECT: ${{ inputs.project }}
@@ -66,7 +60,6 @@ jobs:
           import math, struct, wave
 
           sr = 22050
-          # Haunting A-harmonic-minor music-box arpeggio (12s seamless loop)
           notes = [
               440.00, 523.25, 659.25, 880.00, 783.99, 659.25,
               349.23, 440.00, 523.25, 698.46, 659.25, 523.25,
@@ -74,8 +67,7 @@ jobs:
               329.63, 415.30, 493.88, 659.25, 587.33, 493.88,
           ]
           step = 0.5
-          total_sec = len(notes) * step
-          total_samples = int(sr * total_sec)
+          total_samples = int(sr * len(notes) * step)
           buf = [0.0] * total_samples
 
           for idx, freq in enumerate(notes):
@@ -85,7 +77,6 @@ jobs:
               for i in range(note_len):
                   pos = (start + i) % total_samples
                   t = i / sr
-                  # Soft attack + glassy music-box overtones
                   env = min(1.0, t / 0.008) * math.exp(-3.4 * t)
                   sig = (
                       0.70 * math.sin(2 * math.pi * freq * t)
@@ -109,34 +100,15 @@ jobs:
               wf.writeframes(frames)
           EOF
 
-          # Add dreamy reverb + subtle nostalgic tape warble and loop to 90s
           ffmpeg -y -stream_loop 7 -i /tmp/bgm_loop.wav -t 90 \
             -af "aecho=0.8:0.88:180|320:0.35|0.25,lowpass=f=3600,vibrato=f=0.7:d=0.10,volume=0.40" \
             audio/music.mp3
           cp audio/music.mp3 "bounce/clips/$PROJECT/audio/music.mp3"
 
-      - name: Patch Viral Voice, Yellow Captions & Fast Render
+      - name: Configure Fast Render & Yellow Captions
         env:
           MODE: ${{ inputs.mode }}
-          VOICE_SPEED: ${{ inputs.voice_speed }}
-          VOICE_PITCH: ${{ inputs.voice_pitch }}
         run: |
-          mkdir -p _viral_patch
-          cat << 'EOF' > _viral_patch/sitecustomize.py
-          import os
-          try:
-              import edge_tts
-              _OrigCommunicate = edge_tts.Communicate
-              class _ViralCommunicate(_OrigCommunicate):
-                  def __init__(self, text, voice="en-US-AndrewNeural", *args, **kwargs):
-                      kwargs.setdefault("rate", os.environ.get("VIRAL_VOICE_SPEED", "+20%"))
-                      kwargs.setdefault("pitch", os.environ.get("VIRAL_VOICE_PITCH", "+10Hz"))
-                      super().__init__(text, voice="en-US-AndrewNeural", *args, **kwargs)
-              edge_tts.Communicate = _ViralCommunicate
-          except Exception:
-              pass
-          EOF
-
           python - << 'EOF'
           import json, os, shutil, glob, py_compile
 
@@ -151,23 +123,15 @@ jobs:
                   json.dump(cfg, f, indent=2)
 
           for path in glob.glob("**/*.py", recursive=True):
-              if path.startswith("_viral_patch"):
-                  continue
               with open(path, "r", encoding="utf-8", errors="ignore") as f:
                   orig = f.read()
               updated = orig
 
-              # 1. Fast render settings
               if os.environ.get("MODE") == "final_fast":
-                  updated = (updated
-                      .replace("use_raytracing = True", "use_raytracing = False")
-                      .replace("taa_render_samples = 64", "taa_render_samples = 8")
-                      .replace("taa_render_samples = 32", "taa_render_samples = 8")
-                      .replace("taa_render_samples = 16", "taa_render_samples = 6"))
+                  updated = updated.replace("use_raytracing = True", "use_raytracing = False")
+                  updated = updated.replace('"--samples", "24"', '"--samples", "8"')
 
-              # 2. Viral yellow caption highlight in caption renderer files
               if "Fredoka" in updated or "caption" in path.lower():
-                  print("Found caption script:", path)
                   updated = updated.replace("(255, 255, 255, 255)", "(255, 230, 0, 255)")
                   updated = updated.replace("(255, 255, 255)", "(255, 230, 0)")
                   updated = updated.replace('"#FFFFFF"', '"#FFE600"').replace("'#FFFFFF'", "'#FFE600'")
@@ -187,11 +151,9 @@ jobs:
         env:
           PROJECT: ${{ inputs.project }}
           MODE: ${{ inputs.mode }}
-          VIRAL_VOICE_SPEED: ${{ inputs.voice_speed }}
-          VIRAL_VOICE_PITCH: ${{ inputs.voice_pitch }}
         run: |
           if [ "$PROJECT" = "demo" ]; then
-            xvfb-run -a python make_video.py demo
+            xvfb-run -a -s "-screen 0 1280x1024x24" python make_video.py demo
           else
             CLIP_DIR="bounce/clips/$PROJECT"
             if [ ! -f "$CLIP_DIR/story.py" ]; then
@@ -209,19 +171,17 @@ jobs:
             python make_video.py voice "$PROJECT"
             python make_video.py check "$PROJECT" || true
             if [ "$MODE" = "preview" ]; then
-              xvfb-run -a python make_video.py preview "$PROJECT"
+              xvfb-run -a -s "-screen 0 1280x1024x24" python make_video.py preview "$PROJECT"
             else
-              xvfb-run -a python make_video.py final "$PROJECT"
+              xvfb-run -a -s "-screen 0 1280x1024x24" python make_video.py final "$PROJECT"
             fi
-            if [ ! -f "$CLIP_DIR/out.mp4" ]; then
-              python make_video.py post "$PROJECT" || true
-            fi
+            python make_video.py post "$PROJECT" || true
+            ls -la "$CLIP_DIR"
           fi
-
 
       - name: Upload Final MP4
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.project }}-video
-          path: bounce/clips/${{ inputs.project }}/out.mp4
+          path: bounce/clips/${{ inputs.project }}/*.mp4
           if-no-files-found: error
