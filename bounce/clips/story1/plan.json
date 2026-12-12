@@ -1,0 +1,219 @@
+{
+  "cast": {
+    "leo": "red",
+    "mia": "mia",
+    "mom": "mom",
+    "shadow": "red"
+  },
+  "beats": [
+    {
+      "text": "In this town, your shadow always arrives one minute late.",
+      "set": "school_front",
+      "place": {
+        "leo": [-12, 0.5, -90],
+        "shadow": [-26, 0.5, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "run", "to": [8, 0.5], "at": 0},
+        {"who": "leo", "do": "face", "face": "worried", "at": "w4"},
+        {"who": "shadow", "do": "run", "to": [0, 0.5], "at": "w6"}
+      ],
+      "life": [2, 1]
+    },
+    {
+      "text": "Everyone knows the rule.",
+      "set": "school_front",
+      "place": {
+        "leo": [-2, 0.5, 0],
+        "mia": [3, 0.5, 0]
+      },
+      "do": [
+        {"who": "leo", "do": "face", "face": "worried", "at": "w1"},
+        {"who": "mia", "do": "face", "face": "worried", "at": "w2"},
+        {"who": "mia", "do": "point", "xy": [-2, 0.5], "at": "w3"}
+      ],
+      "life": [2, 1]
+    },
+    {
+      "text": "Never stand still, or it catches up.",
+      "set": "school_front",
+      "place": {
+        "leo": [-6, 0.5, -90],
+        "shadow": [-22, 0.5, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "run", "to": [8, 0.5], "at": 0},
+        {"who": "leo", "do": "face", "face": "worried", "at": "w2"},
+        {"who": "shadow", "do": "run", "to": [4, 0.5], "at": "w3"}
+      ],
+      "life": [2, 1]
+    },
+    {
+      "text": "Leo walked to school, never stopping.",
+      "set": "school_front",
+      "place": {
+        "leo": [-12, 0.5, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "run", "to": [6, 0.5], "at": 0},
+        {"who": "leo", "do": "face", "face": "worried", "at": "w3"}
+      ],
+      "life": [4, 1]
+    },
+    {
+      "text": "In the hallway, he sprinted past his friends.",
+      "set": "school_hall",
+      "place": {
+        "leo": [-14, 0.5, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "run", "to": [14, 0.5], "at": 0}
+      ],
+      "life": [4, 2]
+    },
+    {
+      "text": "Mia waved. He couldn't wave back.",
+      "set": "school_hall",
+      "place": {
+        "leo": [-6, 0.5, -90],
+        "mia": [2, 4, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "run", "to": [10, 0.5], "at": 0},
+        {"who": "mia", "do": "face", "face": "happy", "at": 0},
+        {"who": "mia", "do": "wave", "at": "w1"},
+        {"who": "leo", "do": "face", "face": "worried", "at": "w3"}
+      ],
+      "life": [3, 2]
+    },
+    {
+      "text": "Then he tripped. The whole hall went silent.",
+      "set": "school_hall",
+      "place": {
+        "leo": [-8, 0.5, -90],
+        "mia": [4, 4, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "run", "to": [2, 0.5], "at": 0},
+        {"who": "leo", "do": "fall", "at": "w2"},
+        {"who": "mia", "do": "face", "face": "shock", "at": "w3"}
+      ],
+      "sfx": [
+        ["thud", "w2", 0.6]
+      ],
+      "life": [3, 2]
+    },
+    {
+      "text": "His shadow slid beside him, finally on time.",
+      "set": "school_hall",
+      "place": {
+        "leo": [2, 0.5, -90],
+        "shadow": [-14, 0.5, -90]
+      },
+      "do": [
+        {"who": "leo", "do": "fall", "at": 0},
+        {"who": "shadow", "do": "run", "to": [-1.5, 0.5], "at": "w1"},
+        {"who": "shadow", "do": "fall", "at": "w2"}
+      ],
+      "sfx": [
+        ["ding", "w5", 0.5]
+      ],
+      "life": [2, 2]
+    },
+    {
+      "text": "Leo screamed, but no sound came out.",
+      "set": "school_hall",
+      "place": {
+        "leo": [2, 0.5, -90],
+        "shadow": [-1.5, 0.5, 90]
+      },
+      "do": [
+        {"who": "leo", "do": "face", "face": "shock", "at": 0},
+        {"who": "shadow", "do": "face", "face": "smug", "at": "w2"}
+      ],
+      "life": [2, 2],
+      "shots": [
+        {"on": "leo", "size": "medium", "height": "chest", "az": 20, "at": 0},
+        {"on": "shadow", "size": "medium", "height": "chest", "az": -20, "at": "w3"}
+      ]
+    },
+    {
+      "text": "His shadow stood up smiling, brushed off its knees, and walked home.",
+      "set": "school_hall",
+      "place": {
+        "leo": [2, 0.5, -90],
+        "shadow": [-1.5, 0.5, 90]
+      },
+      "do": [
+        {"who": "leo", "do": "face", "face": "shock", "at": 0},
+        {"who": "shadow", "do": "get_up", "at": "w2"},
+        {"who": "shadow", "do": "face", "face": "smug", "at": "w4"},
+        {"who": "shadow", "do": "run", "to": [-20, 0.5], "at": "w9"}
+      ],
+      "life": [3, 2]
+    },
+    {
+      "text": "At dinner, Mom hugged it.",
+      "set": "dining_room",
+      "place": {
+        "mom": [-2.5, 0.5, 60],
+        "shadow": [2.5, 0.5, -60]
+      },
+      "do": [
+        {"who": "shadow", "do": "face", "face": "smug", "at": 0},
+        {"who": "mom", "do": "face", "face": "happy", "at": "w2"},
+        {"who": "mom", "do": "hug", "to": "shadow", "at": "w3"}
+      ]
+    },
+    {
+      "text": "Wow, you're finally home on time.",
+      "set": "dining_room",
+      "place": {
+        "mom": [-2.5, 0.5, 60],
+        "shadow": [2.5, 0.5, -60]
+      },
+      "do": [
+        {"who": "mom", "do": "face", "face": "joy", "at": 0},
+        {"who": "shadow", "do": "face", "face": "smug", "at": "w2"}
+      ],
+      "shots": [
+        {"on": "mom", "size": "medium", "height": "chest", "az": 35, "at": 0},
+        {"on": "shadow", "size": "medium", "height": "chest", "az": -35, "at": "w3"}
+      ]
+    },
+    {
+      "text": "And outside the window, Leo was pressed against the glass, silently begging.",
+      "set": "driveway",
+      "place": {
+        "leo": [0, 0.5, 0]
+      },
+      "do": [
+        {"who": "leo", "do": "face", "face": "shock", "at": "w4"},
+        {"who": "leo", "do": "face", "face": "worried", "at": "w10"}
+      ],
+      "sfx": [
+        ["rise", "w10", 0.4]
+      ],
+      "shots": [
+        {"on": "leo", "size": "medium", "height": "chest", "az": 0, "at": 0},
+        {"on": "leo", "size": "close", "height": "chest", "az": 0, "at": "w9"}
+      ]
+    },
+    {
+      "text": "Nobody looked. Now Leo is the one who's always one minute late.",
+      "set": "driveway",
+      "place": {
+        "leo": [0, 0.5, 0]
+      },
+      "do": [
+        {"who": "leo", "do": "face", "face": "worried", "at": 0}
+      ],
+      "sfx": [
+        ["ding", "w11", 0.7]
+      ],
+      "shots": [
+        {"on": "leo", "size": "close", "height": "chest", "az": 0, "at": 0}
+      ]
+    }
+  ]
+}
